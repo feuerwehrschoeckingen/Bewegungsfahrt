@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Checkliste Bewegungsfahrt – FF Ditzingen Abt. Schöckingen</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        fwRed: '#b91c1c',
+                        fwRedDark: '#991b1b',
+                        fwDark: '#1e293b',
+                        fwDarker: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Verhindert elastisches Scrollen & optimiert Touch-Interaktionen auf dem iPad */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        /* Sanfte Einblendung für Kommentarfelder */
+        .comment-drawer {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom Scrollbar für horizontale Step-Leiste */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col select-none">
+
+    <!-- Top Header -->
+    <header class="bg-fwDark text-white shadow-lg sticky top-0 z-40 border-b-4 border-fwRed">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-fwRed flex items-center justify-center shadow-inner shrink-0">
+                    <i class="fa-solid fa-fire-extinguisher text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-red-400">Freiwillige Feuerwehr Ditzingen – Abt. Schöckingen</div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Checkliste Bewegungsfahrt</h1>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- Reset Button -->
+                <button onclick="confirmReset()" title="Formular zurücksetzen" class="p-3 rounded-xl bg-slate-700/70 hover:bg-slate-600 active:scale-95 transition text-slate-200 flex items-center gap-2 text-sm font-medium">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden sm:inline">Neu starten</span>
+                </button>
+                <!-- Settings Button (E-Mail Empfänger) -->
+                <button onclick="toggleSettingsModal(true)" title="E-Mail Empfänger konfigurieren" class="p-3 rounded-xl bg-slate-700/70 hover:bg-slate-600 active:scale-95 transition text-slate-200 flex items-center gap-2 text-sm font-medium">
+                    <i class="fa-solid fa-gear text-base"></i>
+                    <span class="hidden sm:inline">Empfänger</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Fortschrittsbalken & Step-Navigation -->
+        <div class="bg-fwDarker/60 border-t border-slate-700/70">
+            <div class="max-w-5xl mx-auto px-4 py-2">
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                    <span id="step-indicator-text" class="font-semibold">Schritt 1: Fahrzeug & Stammdaten</span>
+                    <span id="progress-percent" class="font-bold text-red-400">0%</span>
+                </div>
+                <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                    <div id="progress-bar" class="bg-fwRed h-2 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+                <!-- Mehrzeilige Step Pills (alle Kapitel immer gleichzeitig sichtbar) -->
+                <div id="step-pills" class="flex flex-wrap items-center gap-1.5 pt-2.5 pb-1">
+                    <!-- Dynamisch per JS befüllt -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hauptbereich -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 pb-32">
+        <div id="step-container" class="space-y-6">
+            <!-- Dynamischer Inhalt je nach Schritt -->
+        </div>
+    </main>
+
+    <!-- Fixierte Fußzeile mit Navigation ("Zurück" / "Weiter") -->
+    <footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <button id="btn-prev" onclick="prevStep()" class="px-6 py-4 rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-98 text-slate-800 font-bold text-base sm:text-lg flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none min-w-[130px] justify-center">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Zurück</span>
+            </button>
+
+            <div class="hidden md:flex flex-col items-center text-center">
+                <span id="footer-vehicle-badge" class="text-xs font-bold uppercase tracking-wider text-slate-500">Kein Fahrzeug gewählt</span>
+                <span id="footer-stats" class="text-xs text-slate-400">Bitte Fahrzeug auswählen</span>
+            </div>
+
+            <button id="btn-next" onclick="nextStep()" class="px-8 py-4 rounded-2xl bg-fwRed hover:bg-fwRedDark active:scale-98 text-white font-bold text-base sm:text-lg flex items-center gap-2.5 shadow-md shadow-red-700/20 transition min-w-[150px] justify-center">
+                <span id="btn-next-text">Weiter</span>
+                <i id="btn-next-icon" class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal: E-Mail Empfänger Einstellungen -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-100 text-fwRed flex items-center justify-center">
+                        <i class="fa-solid fa-envelope-open-text text-lg"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-900">E-Mail Empfänger</h2>
+                </div>
+                <button onclick="toggleSettingsModal(false)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <p class="text-sm text-slate-600 mb-5">
+                Hinterlege hier die 4 Standard-Empfängeradressen. Diese werden lokal auf diesem iPad gespeichert und automatisch beim E-Mail-Versand eingetragen.
+            </p>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">1. Empfänger (Gerätewart)</label>
+                    <input type="email" id="email-1" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none text-base select-text" placeholder="geraetewart@feuerwehr-ditzingen.de">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">2. Empfänger (Abt. Kommandant)</label>
+                    <input type="email" id="email-2" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none text-base select-text" placeholder="abt-kommandant@feuerwehr-ditzingen.de">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">3. Empfänger (Stlv. Abt. Kommandant)</label>
+                    <input type="email" id="email-3" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none text-base select-text" placeholder="stlv-abt-kommandant@feuerwehr-ditzingen.de">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">4. Empfänger (Feuerwehr Schöckingen)</label>
+                    <input type="email" id="email-4" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none text-base select-text" placeholder="schoeckingen@feuerwehr-ditzingen.de">
+                </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button onclick="toggleSettingsModal(false)" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+                    Abbrechen
+                </button>
+                <button onclick="saveEmailSettings()" class="px-6 py-3 rounded-xl bg-fwRed hover:bg-fwRedDark text-white font-bold shadow-md">
+                    <i class="fa-solid fa-check mr-1.5"></i> Speichern
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Bestätigung & Benachrichtigung (Ersatz für alert/confirm) -->
+    <div id="dialog-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="dialog-icon-wrap" class="w-11 h-11 rounded-xl bg-red-100 text-fwRed flex items-center justify-center shrink-0">
+                    <i id="dialog-icon" class="fa-solid fa-triangle-exclamation text-xl"></i>
+                </div>
+                <h3 id="dialog-title" class="text-lg font-extrabold text-slate-900">Hinweis</h3>
+            </div>
+            <p id="dialog-message" class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed"></p>
+            <div id="dialog-buttons" class="flex items-center justify-end gap-3">
+                <!-- Dynamisch -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 bg-fwDark text-white px-6 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 z-50 opacity-0 pointer-events-none transition-all duration-300">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-text" class="font-semibold text-sm sm:text-base">Gespeichert</span>
+    </div>
+
+    <script>
+        /**
+         * FAHRZEUGBILDER
+         * Die hochgeladenen Fahrzeugfotos (image_ecffdc.jpg & image_ecfffc.jpg) werden geladen,
+         * mit einem detailgetreuen Feuerwehr-Ditzingen-SVG als automatischem Fallback.
+         */
+        const VEHICLE_IMAGES = {
+            ELW11: 'image_ecffdc.jpg',
+            HLF10: 'image_ecfffc.jpg'
+        };
+
+        /**
+         * DATENSTRUKTUR DER CHECKLISTEN
+         * Exakt nach den Vorgaben der FF Ditzingen – Abt. Schöckingen
+         */
+        const VEHICLES = {
+            ELW11: {
+                id: 'ELW11',
+                name: 'ELW',
+                radio: 'Ditzingen 11',
+                icon: 'fa-truck-fast',
+                image: VEHICLE_IMAGES.ELW11,
+                sections: [
+                    {
+                        id: '1A',
+                        shortTitle: '1A. Fahrzeug',
+                        title: '1A. Überprüfung vor der Fahrt – Fahrzeug',
+                        icon: 'fa-car-side',
+                        items: [
+                            'Hupe',
+                            'Spiegel',
+                            'Reifen (Reifendruck)',
+                            'Standheizung',
+                            'Scheibenwaschanlage',
+                            'Scheibenwischer'
+                        ]
+                    },
+                    {
+                        id: '1B',
+                        shortTitle: '1B. Beleuchtung',
+                        title: '1B. Beleuchtung & Kontrolllampen',
+                        icon: 'fa-lightbulb',
+                        items: [
+                            'Standlicht',
+                            'Abblendlicht',
+                            'Fernlicht',
+                            'Nebelscheinwerfer',
+                            'Nebelschlussleuchten',
+                            'Heckleuchten',
+                            'Kennzeichenleuchten',
+                            'Bremsleuchten',
+                            'Rückfahrscheinwerfer',
+                            'Fahrtrichtungsanzeiger',
+                            'Warnblinkanlage',
+                            'Rundumkennleuchten',
+                            'Frontblitzleuchten',
+                            'Heckwarnanlage',
+                            'Umfeld Beleuchtung'
+                        ]
+                    },
+                    {
+                        id: '1C',
+                        shortTitle: '1C. Aufbau',
+                        title: '1C. Überprüfung vor der Fahrt – Aufbau',
+                        icon: 'fa-boxes-stacked',
+                        items: [
+                            'Beladung Heckeinbau prüfen',
+                            'Stromerzeuger - Aggregat (+ Kraftstoff)',
+                            'Reservekanister',
+                            'Stromerzeuger - Fahrzeug (Dynawatt)'
+                        ]
+                    },
+                    {
+                        id: '2',
+                        shortTitle: '2. Während der Fahrt',
+                        title: '2. Während der Fahrt',
+                        icon: 'fa-road',
+                        items: [
+                            'Lenkung',
+                            'Schaltung',
+                            'Betriebsbremse',
+                            'Feststellbremse',
+                            'Akustisches Sondersignal'
+                        ]
+                    },
+                    {
+                        id: '3',
+                        shortTitle: '3. Nach der Fahrt',
+                        title: '3. Nach der Fahrt',
+                        icon: 'fa-clipboard-check',
+                        items: [
+                            'Keine Schäden am Fahrzeug',
+                            'Keine Warnungen / Hinweise im Kombiinstrument',
+                            'Funk (Status)',
+                            'Eintrag Fahrtenbuch',
+                            'Einspeisung (Halle)'
+                        ]
+                    },
+                    {
+                        id: '4',
+                        shortTitle: '4. Tablet / EDV',
+                        title: '4. Tablet / Handy / Rechner',
+                        icon: 'fa-tablet-screen-button',
+                        notice: 'Tablet und Handy nach Rückkehr im Fahrzeug an Ladehalterung anschließen!',
+                        items: [
+                            'Entperren von Handy & Tablet',
+                            'Updates Tablet',
+                            'Updates Handy',
+                            'Updates Alamos App',
+                            'Updates Rechner 1',
+                            'Updates Rechner 2',
+                            'Updates Rechner 3',
+                            'Update Geobyte Rechner 1',
+                            'Update Geobyte Rechner 2',
+                            'Update Geobyte Rechner 3',
+                            'Update Drohne + Fernbedienung'
+                        ]
+                    }
+                ],
+                fluids: [
+                    'Füllstand Kraftstofftank (Diesel)'
+                ]
+            },
+            HLF10: {
+                id: 'HLF10',
+                name: 'HLF',
+                radio: 'Florian Ditzingen 4/43',
+                icon: 'fa-truck-field',
+                image: VEHICLE_IMAGES.HLF10,
+                sections: [
+                    {
+                        id: '1A',
+                        shortTitle: '1A. Fahrzeug',
+                        title: '1A. Überprüfung vor der Fahrt – Fahrzeug',
+                        icon: 'fa-truck',
+                        items: [
+                            'Druckluftversorgung (Halle)',
+                            'Hupe',
+                            'Spiegel',
+                            'Reifen (Reifendruck)',
+                            'Schleuderketten',
+                            'Standheizung',
+                            'Scheibenwaschanlage',
+                            'Scheibenwischer'
+                        ]
+                    },
+                    {
+                        id: '1B',
+                        shortTitle: '1B. Beleuchtung',
+                        title: '1B. Beleuchtung & Kontrolllampen',
+                        icon: 'fa-lightbulb',
+                        items: [
+                            'Standlicht',
+                            'Abblendlicht',
+                            'Fernlicht',
+                            'Nebelscheinwerfer',
+                            'Arbeitsscheinwerfer',
+                            'Nebelschlussleuchten',
+                            'Heckleuchten',
+                            'Kennzeichenleuchten',
+                            'Bremsleuchten',
+                            'Rückfahrscheinwerfer',
+                            'Fahrtrichtungsanzeiger',
+                            'Warnblinkanlage',
+                            'Rundumkennleuchten',
+                            'Frontblitzleuchten',
+                            'Heckwarnanlage',
+                            'Lichtmast',
+                            'Umfeld Beleuchtung',
+                            'Spiegel-Scheinwerfer'
+                        ]
+                    },
+                    {
+                        id: '1C',
+                        shortTitle: '1C. Aufbau',
+                        title: '1C. Überprüfung vor der Fahrt – Aufbau',
+                        icon: 'fa-toolbox',
+                        items: [
+                            'Fahrerdisplay (Geräteraum / Türen / Lichtmast)',
+                            'Funk (Status)',
+                            'Fernbedienung Lichtmast (Kabel + Funk)',
+                            'Geräteraumabschlüsse + Beleuchtung',
+                            'Gerätehalterungen',
+                            'Keine Fehlende Ausrüstung / Beladung',
+                            'Keine Schäden an Ausrüstung',
+                            'Dachbeladung',
+                            'Stromerzeuger - Aggregat (+ Kraftstoff)',
+                            'Reservekanister',
+                            'Stromerzeuger - Fahrzeug (Dynawatt)',
+                            'Entnahmehilfe Schiebeleiter',
+                            'Motorsäge (+Reservekanister)'
+                        ]
+                    },
+                    {
+                        id: '1D',
+                        shortTitle: '1D. Pumpe',
+                        title: '1D. Feuerlöschkreiselpumpe',
+                        icon: 'fa-water',
+                        items: [
+                            'Funktion Pumpe',
+                            'Trockensaugprobe',
+                            'Löschmittelkontrolle (Schaum + Wasser)'
+                        ]
+                    },
+                    {
+                        id: '2',
+                        shortTitle: '2. Während der Fahrt',
+                        title: '2. Während der Fahrt',
+                        icon: 'fa-road',
+                        items: [
+                            'Lenkung',
+                            'Schaltung',
+                            'Betriebsbremse',
+                            'Feststellbremse',
+                            'Staudruckbremse',
+                            'Akustisches Sondersignal'
+                        ]
+                    },
+                    {
+                        id: '3',
+                        shortTitle: '3. Nach der Fahrt',
+                        title: '3. Nach der Fahrt',
+                        icon: 'fa-clipboard-check',
+                        items: [
+                            'Keine Schäden am Fahrzeug',
+                            'Keine Warnungen / Hinweise im Kombiinstrument',
+                            'Funk (Status)',
+                            'Eintrag Fahrtenbuch',
+                            'Einspeisung (Halle)'
+                        ]
+                    },
+                    {
+                        id: '4',
+                        shortTitle: '4. Tablet / Handy',
+                        title: '4. Tablet / Handy',
+                        icon: 'fa-tablet-screen-button',
+                        notice: 'Tablet und Handy nach Rückkehr im Fahrzeug an Ladehalterung anschließen!',
+                        items: [
+                            'Entperren von Handy & Tablet',
+                            'Updates Tablet',
+                            'Updates Handy',
+                            'Updates Alamos App'
+                        ]
+                    }
+                ],
+                fluids: [
+                    'Füllstand Kraftstofftank (Diesel)',
+                    'Füllstand AdBlue',
+                    'Füllstand Wassertank (Löschwasser)',
+                    'Füllstand Schaumtank (Schaummittel)'
+                ]
+            }
+        };
+
+        const FLUID_LEVELS = ['0', '1/4', '2/4', '3/4', '4/4'];
+        const STORAGE_KEY_STATE = 'ff_ditzingen_bewegungsfahrt_state_v1';
+        const STORAGE_KEY_EMAILS = 'ff_ditzingen_bewegungsfahrt_emails_v1';
+
+        // Standard-Empfänger (können oben rechts im Zahnrad-Menü jederzeit angepasst und gespeichert werden)
+        const DEFAULT_EMAILS = [
+            'geraetewart@feuerwehr-ditzingen.de',
+            'abt-kommandant@feuerwehr-ditzingen.de',
+            'stlv-abt-kommandant@feuerwehr-ditzingen.de',
+            'schoeckingen@feuerwehr-ditzingen.de'
+        ];
+
+        /**
+         * ANWENDUNGSZUSTAND (STATE)
+         */
+        let state = {
+            vehicleId: null, // 'ELW11' oder 'HLF10'
+            currentStep: 0,
+            meta: {
+                date: new Date().toISOString().split('T')[0],
+                kmStart: '',
+                kmEnd: '',
+                maschinist1: '',
+                maschinist2: '',
+                maschinist3: '',
+                maschinist4: ''
+            },
+            // Struktur: { [vehicleId]: { [sectionId_itemIdx]: { status: 'ok'|'defect'|null, comment: '' } } }
+            checks: {
+                ELW11: {},
+                HLF10: {}
+            },
+            // Struktur: { [vehicleId]: { [fluidName]: '0'|'1/4'|'2/4'|'3/4'|'4/4' } }
+            fluids: {
+                ELW11: {},
+                HLF10: {}
+            },
+            generalNotes: '',
+            generalNotesSeverity: 'info', // 'info' (grün, Standard), 'warn' (gelb), 'defect' (rot)
+            emails: [...DEFAULT_EMAILS]
+        };
+
+        /**
+         * INITIALISIERUNG & LOCALSTORAGE
+         */
+        function initApp() {
+            try {
+                const savedEmails = localStorage.getItem(STORAGE_KEY_EMAILS);
+                if (savedEmails) {
+                    const parsed = JSON.parse(savedEmails);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        state.emails = [
+                            parsed[0] || '',
+                            parsed[1] || '',
+                            parsed[2] || '',
+                            parsed[3] !== undefined ? parsed[3] : DEFAULT_EMAILS[3]
+                        ];
+                    }
+                }
+
+                const savedState = localStorage.getItem(STORAGE_KEY_STATE);
+                if (savedState) {
+                    const parsedState = JSON.parse(savedState);
+                    state = {
+                        ...state,
+                        ...parsedState,
+                        generalNotesSeverity: parsedState.generalNotesSeverity || 'info',
+                        emails: state.emails // E-Mails immer separat aktuell halten
+                    };
+                }
+            } catch (e) {
+                console.warn('LocalStorage konnte nicht gelesen werden:', e);
+            }
+
+            renderApp();
+        }
+
+        function saveState() {
+            try {
+                const toSave = { ...state };
+                delete toSave.emails;
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(toSave));
+            } catch (e) {
+                console.warn('LocalStorage Speichern fehlgeschlagen:', e);
+            }
+        }
+
+        /**
+         * BERECHNUNG DER SCHRITTE FÜR DAS GEWÄHLTE FAHRZEUG
+         */
+        function getSteps() {
+            const steps = [
+                {
+                    id: 'start',
+                    shortTitle: 'Start & Daten',
+                    title: 'Schritt 1: Fahrzeug & Stammdaten'
+                }
+            ];
+
+            if (state.vehicleId && VEHICLES[state.vehicleId]) {
+                const v = VEHICLES[state.vehicleId];
+                v.sections.forEach(sec => {
+                    steps.push({
+                        id: sec.id,
+                        shortTitle: sec.shortTitle,
+                        title: sec.title,
+                        sectionData: sec
+                    });
+                });
+
+                steps.push({
+                    id: 'fluids',
+                    shortTitle: 'Füllstände',
+                    title: 'Füllstände kontrollieren'
+                });
+
+                steps.push({
+                    id: 'summary',
+                    shortTitle: 'Abschluss',
+                    title: 'Zusammenfassung & E-Mail Versand'
+                });
+            }
+
+            return steps;
+        }
+
+        /**
+         * AUSWERTUNG & KAPITEL-STATUS (UNABHÄNGIG VOM AKTIVEN TAB)
+         */
+        function getItemKey(sectionId, itemIdx) {
+            return `${sectionId}_${itemIdx}`;
+        }
+
+        function getStepStatus(step) {
+            if (!state.vehicleId) return 'neutral';
+            const v = VEHICLES[state.vehicleId];
+
+            // 1. Start-Kapitel (Stammdaten)
+            if (step.id === 'start') {
+                const filledFields = [
+                    state.meta.date,
+                    state.meta.kmStart,
+                    state.meta.maschinist1
+                ].filter(val => val && String(val).trim() !== '').length;
+
+                if (filledFields === 3) return 'complete'; // Grün
+                if (filledFields > 0 || state.vehicleId) return 'partial'; // Gelb
+                return 'neutral';
+            }
+
+            // 2. Checklisten-Abschnitte (1A, 1B, 1C, 1D, 2, 3, 4)
+            if (step.sectionData) {
+                const vChecks = state.checks[state.vehicleId] || {};
+                const totalItems = step.sectionData.items.length;
+                let answeredCount = 0;
+                let hasDefect = false;
+
+                step.sectionData.items.forEach((_, idx) => {
+                    const entry = vChecks[getItemKey(step.sectionData.id, idx)];
+                    if (entry && entry.status) {
+                        answeredCount++;
+                        if (entry.status === 'defect') {
+                            hasDefect = true;
+                        }
+                    }
+                });
+
+                if (hasDefect) return 'defect'; // Rot: mindestens ein Mangel
+                if (answeredCount === 0) return 'neutral'; // Grau: noch kein Punkt bearbeitet
+                if (answeredCount === totalItems) return 'complete'; // Grün: alle Punkte ohne Mangel abgehakt
+                return 'partial'; // Gelb: teilweise bearbeitet, noch offen
+            }
+
+            // 3. Füllstände-Kapitel
+            if (step.id === 'fluids') {
+                return getFluidsSummaryStatus().status;
+            }
+
+            // 4. Abschluss-Kapitel
+            if (step.id === 'summary') {
+                const evalData = getEvaluation();
+                const fluidsEval = getFluidsSummaryStatus();
+                const hasNoteWarn = state.generalNotesSeverity === 'warn' && state.generalNotes && state.generalNotes.trim() !== '';
+                if (evalData.defects.length > 0 || fluidsEval.hasDefect) return 'defect';
+                if (hasNoteWarn || fluidsEval.hasWarn) return 'partial';
+                if (evalData.checked === evalData.total && evalData.total > 0 && fluidsEval.status === 'complete') return 'complete';
+                if (evalData.checked > 0 || fluidsEval.filledCount > 0) return 'partial';
+                return 'neutral';
+            }
+
+            return 'neutral';
+        }
+
+        function getEvaluation() {
+            if (!state.vehicleId) return { total: 0, checked: 0, okCount: 0, defects: [], warnings: [] };
+            const v = VEHICLES[state.vehicleId];
+            const vChecks = state.checks[state.vehicleId] || {};
+            const vFluids = state.fluids[state.vehicleId] || {};
+            
+            let total = 0;
+            let checked = 0;
+            let okCount = 0;
+            const defects = [];
+            const warnings = [];
+
+            v.sections.forEach(sec => {
+                sec.items.forEach((itemLabel, idx) => {
+                    total++;
+                    const key = getItemKey(sec.id, idx);
+                    const entry = vChecks[key];
+                    if (entry && entry.status) {
+                        checked++;
+                        if (entry.status === 'ok') {
+                            okCount++;
+                        } else if (entry.status === 'defect') {
+                            defects.push({
+                                section: sec.title,
+                                item: itemLabel,
+                                comment: entry.comment || ''
+                            });
+                        }
+                    }
+                });
+            });
+
+            // Auch mangelhafte Füllstände (z.B. Wasser < 4/4, Schaum/Diesel <= 2/4, AdBlue <= 1/4) als Mangel werten
+            v.fluids.forEach(fluidName => {
+                const lvl = vFluids[fluidName];
+                if (lvl) {
+                    const fEval = evaluateFluidLevel(fluidName, lvl);
+                    if (fEval === 'defect') {
+                        defects.push({
+                            section: 'Füllstände',
+                            item: `${fluidName}: ${lvl}`,
+                            comment: 'Füllstand unter Sollwert'
+                        });
+                    } else if (fEval === 'warn') {
+                        warnings.push({
+                            section: 'Füllstände',
+                            item: `${fluidName}: ${lvl}`,
+                            comment: 'Füllstand akzeptiert (Hinweis)'
+                        });
+                    }
+                }
+            });
+
+            // Bewertung der Allgemeinen Notizen & Bemerkungen in Gesamtwertung einbeziehen
+            const noteText = (state.generalNotes || '').trim();
+            if (noteText !== '') {
+                if (state.generalNotesSeverity === 'defect') {
+                    defects.push({
+                        section: 'Allgemeine Bemerkung (Abschluss)',
+                        item: 'Festgestellter Mangel',
+                        comment: noteText
+                    });
+                } else if (state.generalNotesSeverity === 'warn') {
+                    warnings.push({
+                        section: 'Allgemeine Bemerkung (Abschluss)',
+                        item: 'Hinweis nach der Fahrt',
+                        comment: noteText
+                    });
+                }
+            }
+
+            return { total, checked, okCount, defects, warnings };
+        }
+
+        /**
+         * GESAMTFORTSCHRITT ALLER AUSZUFÜLLENDEN PUNKTE BERECHNEN
+         * Berücksichtigt Stammdaten (Datum, KM Abfahrt, 1. Maschinist),
+         * alle Checklisten-Prüfpunkte, alle Füllstände sowie KM Ankunft.
+         */
+        function getOverallProgress() {
+            if (!state.vehicleId || !VEHICLES[state.vehicleId]) {
+                return { total: 0, completed: 0, percent: 0 };
+            }
+
+            const v = VEHICLES[state.vehicleId];
+            const vChecks = state.checks[state.vehicleId] || {};
+            const vFluids = state.fluids[state.vehicleId] || {};
+
+            let total = 0;
+            let completed = 0;
+
+            // 1. Stammdaten (Datum, KM Abfahrt, 1. Maschinist)
+            total += 3;
+            if (state.meta.date && String(state.meta.date).trim() !== '') completed++;
+            if (state.meta.kmStart && String(state.meta.kmStart).trim() !== '') completed++;
+            if (state.meta.maschinist1 && String(state.meta.maschinist1).trim() !== '') completed++;
+
+            // 2. Alle Checklisten-Prüfpunkte
+            v.sections.forEach(sec => {
+                sec.items.forEach((_, idx) => {
+                    total++;
+                    const entry = vChecks[getItemKey(sec.id, idx)];
+                    if (entry && entry.status) {
+                        completed++;
+                    }
+                });
+            });
+
+            // 3. Alle Füllstände
+            v.fluids.forEach(fluidName => {
+                total++;
+                if (vFluids[fluidName]) {
+                    completed++;
+                }
+            });
+
+            // 4. KM Ankunft
+            total += 1;
+            if (state.meta.kmEnd && String(state.meta.kmEnd).trim() !== '') {
+                completed++;
+            }
+
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            return { total, completed, percent };
+        }
+
+        /**
+         * FÜLLSTANDS-BEWERTUNG
+         * - Wassertank: 4/4 = ok (grün), alles darunter = defect (rot)
+         * - Kraftstoff (Diesel) & Schaumtank: 4/4 = ok (grün), 3/4 = warn (gelb), <= 2/4 = defect (rot)
+         * - AdBlue: 4/4 & 3/4 = ok (grün), 2/4 = warn (gelb), <= 1/4 = defect (rot)
+         */
+        function evaluateFluidLevel(fluidName, level) {
+            if (!level) return 'neutral';
+            const lower = fluidName.toLowerCase();
+
+            if (lower.includes('wasser')) {
+                return level === '4/4' ? 'ok' : 'defect';
+            }
+            if (lower.includes('kraftstoff') || lower.includes('diesel') || lower.includes('schaum')) {
+                if (level === '4/4') return 'ok';
+                if (level === '3/4') return 'warn';
+                return 'defect';
+            }
+            // AdBlue & sonstige
+            if (level === '4/4' || level === '3/4') return 'ok';
+            if (level === '2/4') return 'warn';
+            return 'defect';
+        }
+
+        function getFluidsSummaryStatus() {
+            if (!state.vehicleId || !VEHICLES[state.vehicleId]) {
+                return { status: 'neutral', filledCount: 0, totalCount: 0, hasDefect: false, hasWarn: false };
+            }
+            const v = VEHICLES[state.vehicleId];
+            const vFluids = state.fluids[state.vehicleId] || {};
+            const totalCount = v.fluids.length;
+            let filledCount = 0;
+            let hasDefect = false;
+            let hasWarn = false;
+
+            v.fluids.forEach(f => {
+                const lvl = vFluids[f];
+                if (lvl) {
+                    filledCount++;
+                    const ev = evaluateFluidLevel(f, lvl);
+                    if (ev === 'defect') hasDefect = true;
+                    if (ev === 'warn') hasWarn = true;
+                }
+            });
+
+            let status = 'neutral';
+            if (hasDefect) status = 'defect';
+            else if (filledCount === 0) status = 'neutral';
+            else if (hasWarn || filledCount < totalCount) status = 'partial';
+            else status = 'complete';
+
+            return { status, filledCount, totalCount, hasDefect, hasWarn };
+        }
+
+        /**
+         * INTERAKTIONS-HANDLER (FAHRZEUG, STAMMDATEN, CHECKS, FÜLLSTÄNDE, NOTIZEN)
+         */
+        function selectVehicle(vehicleId) {
+            state.vehicleId = vehicleId;
+            saveState();
+            renderApp();
+        }
+
+        function updateMeta(field, value) {
+            state.meta[field] = value;
+            saveState();
+            updateHeaderAndFooter();
+
+            // Live-Aktualisierung im Abschluss-Tab für KM Ankunft & gefahrene Kilometer
+            if (field === 'kmStart' || field === 'kmEnd') {
+                const kmStartNum = parseFloat(state.meta.kmStart);
+                const kmEndNum = parseFloat(state.meta.kmEnd);
+                const isKmEndValid = !isNaN(kmEndNum) && state.meta.kmEnd !== '' && (isNaN(kmStartNum) || kmEndNum > kmStartNum);
+
+                const kmLabel = document.getElementById('summary-km-end-label');
+                const kmInput = document.getElementById('summary-km-end-input');
+                const kmUnit = document.getElementById('summary-km-end-unit');
+                const drivenEl = document.getElementById('summary-driven-km');
+
+                if (kmLabel && kmInput && kmUnit) {
+                    kmLabel.className = `block text-xs font-extrabold ${isKmEndValid ? 'text-emerald-700' : 'text-fwRed'} mb-1 transition-colors`;
+                    kmInput.className = isKmEndValid
+                        ? 'w-full px-3 py-2.5 pr-9 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-emerald-900 text-sm select-text transition-colors'
+                        : 'w-full px-3 py-2.5 pr-9 rounded-xl border-2 border-red-300 bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-bold text-slate-900 text-sm select-text transition-colors';
+                    kmUnit.className = `absolute right-3 top-1/2 -translate-y-1/2 ${isKmEndValid ? 'text-emerald-600' : 'text-slate-400'} font-bold text-xs transition-colors`;
+                }
+
+                if (drivenEl) {
+                    if (!isNaN(kmStartNum) && !isNaN(kmEndNum) && kmEndNum >= kmStartNum) {
+                        drivenEl.textContent = `${(kmEndNum - kmStartNum).toLocaleString('de-DE')} km`;
+                    } else {
+                        drivenEl.textContent = '– km';
+                    }
+                }
+            }
+        }
+
+        function setCheckStatus(sectionId, itemIdx, status) {
+            if (!state.vehicleId) return;
+            if (!state.checks[state.vehicleId]) state.checks[state.vehicleId] = {};
+            const key = getItemKey(sectionId, itemIdx);
+            const existing = state.checks[state.vehicleId][key] || { status: null, comment: '' };
+
+            state.checks[state.vehicleId][key] = {
+                ...existing,
+                status: existing.status === status ? null : status
+            };
+
+            saveState();
+            renderApp();
+
+            if (state.checks[state.vehicleId][key].status === 'defect') {
+                setTimeout(() => {
+                    const inputEl = document.getElementById(`comment_${key}`);
+                    if (inputEl) inputEl.focus();
+                }, 50);
+            }
+        }
+
+        function updateCheckComment(sectionId, itemIdx, value) {
+            if (!state.vehicleId) return;
+            if (!state.checks[state.vehicleId]) state.checks[state.vehicleId] = {};
+            const key = getItemKey(sectionId, itemIdx);
+            const existing = state.checks[state.vehicleId][key] || { status: 'defect', comment: '' };
+            state.checks[state.vehicleId][key] = {
+                ...existing,
+                comment: value
+            };
+            saveState();
+        }
+
+        function markAllInSectionOk(sectionId) {
+            if (!state.vehicleId) return;
+            const v = VEHICLES[state.vehicleId];
+            const sec = v.sections.find(s => s.id === sectionId);
+            if (!sec) return;
+
+            if (!state.checks[state.vehicleId]) state.checks[state.vehicleId] = {};
+            sec.items.forEach((_, idx) => {
+                const key = getItemKey(sectionId, idx);
+                const existing = state.checks[state.vehicleId][key];
+                if (!existing || !existing.status) {
+                    state.checks[state.vehicleId][key] = { status: 'ok', comment: '' };
+                }
+            });
+
+            saveState();
+            renderApp();
+            showToast('Alle offenen Punkte auf i.O. gesetzt');
+        }
+
+        function setFluidLevel(fluidName, level) {
+            if (!state.vehicleId) return;
+            if (!state.fluids[state.vehicleId]) state.fluids[state.vehicleId] = {};
+            state.fluids[state.vehicleId][fluidName] = level;
+            saveState();
+            renderApp();
+        }
+
+        function setGeneralNotesSeverity(severity) {
+            state.generalNotesSeverity = severity;
+            saveState();
+            renderApp();
+        }
+
+        function updateGeneralNotes(value) {
+            state.generalNotes = value;
+            saveState();
+            updateHeaderAndFooter();
+
+            const evalData = getEvaluation();
+            const hasDefects = evalData.defects.length > 0;
+            const hasWarnings = evalData.warnings && evalData.warnings.length > 0;
+            const overviewContainer = document.getElementById('summary-evaluation-overview');
+            if (overviewContainer) {
+                overviewContainer.innerHTML = buildSummaryEvaluationHtml(evalData, hasDefects, hasWarnings);
+            }
+        }
+
+        function goToStep(stepIndex) {
+            const steps = getSteps();
+            if (stepIndex < 0 || stepIndex >= steps.length) return;
+            state.currentStep = stepIndex;
+            saveState();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextStep() {
+            const steps = getSteps();
+            if (state.currentStep === 0 && !state.vehicleId) {
+                showToast('Bitte zuerst ein Fahrzeug auswählen!', 'warn');
+                return;
+            }
+            if (state.currentStep < steps.length - 1) {
+                goToStep(state.currentStep + 1);
+            } else {
+                sendMailProtocol();
+            }
+        }
+
+        function prevStep() {
+            if (state.currentStep > 0) {
+                goToStep(state.currentStep - 1);
+            }
+        }
+
+        /**
+         * RESET DIALOG
+         */
+        function confirmReset() {
+            showDialog(
+                'Checkliste zurücksetzen?',
+                'Möchtest du wirklich alle bisherigen Eingaben löschen und eine neue Bewegungsfahrt starten? Die gespeicherten E-Mail-Empfänger bleiben erhalten.',
+                [
+                    { label: 'Abbrechen', primary: false },
+                    {
+                        label: 'Ja, neu starten',
+                        primary: true,
+                        danger: true,
+                        action: () => {
+                            state.vehicleId = null;
+                            state.currentStep = 0;
+                            state.meta = {
+                                date: new Date().toISOString().split('T')[0],
+                                kmStart: '',
+                                kmEnd: '',
+                                maschinist1: '',
+                                maschinist2: '',
+                                maschinist3: '',
+                                maschinist4: ''
+                            };
+                            state.checks = { ELW11: {}, HLF10: {} };
+                            state.fluids = { ELW11: {}, HLF10: {} };
+                            state.generalNotes = '';
+                            state.generalNotesSeverity = 'info';
+                            saveState();
+                            renderApp();
+                            showToast('Formular wurde zurückgesetzt');
+                        }
+                    }
+                ]
+            );
+        }
+
+        /**
+         * E-MAIL EINSTELLUNGEN MODAL
+         */
+        function toggleSettingsModal(open) {
+            const modal = document.getElementById('settings-modal');
+            if (!modal) return;
+            if (open) {
+                document.getElementById('email-1').value = state.emails[0] || '';
+                document.getElementById('email-2').value = state.emails[1] || '';
+                document.getElementById('email-3').value = state.emails[2] || '';
+                document.getElementById('email-4').value = state.emails[3] || '';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function saveEmailSettings() {
+            state.emails = [
+                document.getElementById('email-1').value.trim(),
+                document.getElementById('email-2').value.trim(),
+                document.getElementById('email-3').value.trim(),
+                document.getElementById('email-4').value.trim()
+            ];
+            try {
+                localStorage.setItem(STORAGE_KEY_EMAILS, JSON.stringify(state.emails));
+            } catch (e) {
+                console.warn('Konnte E-Mails nicht im LocalStorage speichern:', e);
+            }
+            toggleSettingsModal(false);
+            renderApp();
+            showToast('Empfängeradressen gespeichert');
+        }
+
+        /**
+         * ABSCHLUSS-ANSICHT (ZUSAMMENFASSUNG, MÄNGEL, FÜLLSTÄNDE & E-MAIL VERSAND)
+         */
+        function buildSummaryEvaluationHtml(evalData, hasDefects, hasWarnings) {
+            let bannerHtml = '';
+            if (hasDefects) {
+                bannerHtml = `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-red-300 text-red-900 flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base sm:text-lg">${evalData.defects.length} Mangel / Mängel festgestellt!</div>
+                            <p class="text-sm font-semibold mt-0.5">Bei einsatzrelevanten Mängeln bitte telefonische Rücksprache.</p>
+                        </div>
+                    </div>
+                `;
+            } else if (hasWarnings) {
+                bannerHtml = `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base sm:text-lg">Keine kritischen Mängel – ${evalData.warnings.length} Hinweis(e) vermerkt</div>
+                            <p class="text-sm font-medium mt-0.5">Bitte Hinweise (z. B. Füllstände / Bemerkungen) beachten.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                bannerHtml = `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-950 flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-circle-check text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base sm:text-lg">Keine Mängel festgestellt</div>
+                            <p class="text-sm text-emerald-800">${evalData.okCount} von ${evalData.total} Prüfpunkten mit i.O. bewertet.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const defectsListHtml = hasDefects ? `
+                <div class="mt-4 space-y-2">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-red-700">Aufgelistete Mängel:</div>
+                    ${evalData.defects.map(d => `
+                        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-sm">
+                            <div class="font-extrabold text-red-900">${escapeHtml(d.item)} <span class="font-normal text-red-600">(${escapeHtml(d.section)})</span></div>
+                            ${d.comment ? `<div class="text-red-800 mt-0.5">→ ${escapeHtml(d.comment)}</div>` : '<div class="text-red-500 italic mt-0.5">Ohne weiteren Kommentar</div>'}
+                        </div>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            const warningsListHtml = hasWarnings ? `
+                <div class="mt-3 space-y-2">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Aufgelistete Hinweise:</div>
+                    ${evalData.warnings.map(w => `
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+                            <div class="font-extrabold text-amber-950">${escapeHtml(w.item)} <span class="font-normal text-amber-700">(${escapeHtml(w.section)})</span></div>
+                            ${w.comment ? `<div class="text-amber-900 mt-0.5">→ ${escapeHtml(w.comment)}</div>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            return bannerHtml + defectsListHtml + warningsListHtml;
+        }
+
+        function renderSummaryStep() {
+            const v = VEHICLES[state.vehicleId];
+            const evalData = getEvaluation();
+            const hasDefects = evalData.defects.length > 0;
+            const hasWarnings = evalData.warnings && evalData.warnings.length > 0;
+            const vFluids = state.fluids[state.vehicleId] || {};
+
+            const kmStartNum = parseFloat(state.meta.kmStart);
+            const kmEndNum = parseFloat(state.meta.kmEnd);
+            const isKmEndValid = !isNaN(kmEndNum) && state.meta.kmEnd !== '' && (isNaN(kmStartNum) || kmEndNum > kmStartNum);
+            const drivenKmText = (!isNaN(kmStartNum) && !isNaN(kmEndNum) && kmEndNum >= kmStartNum)
+                ? `${(kmEndNum - kmStartNum).toLocaleString('de-DE')} km`
+                : '– km';
+
+            const fluidsSummaryHtml = v.fluids.map(fluidName => {
+                const lvl = vFluids[fluidName];
+                const ev = evaluateFluidLevel(fluidName, lvl);
+                let badgeClass = 'bg-slate-200 text-slate-600';
+                let label = 'Nicht erfasst';
+
+                if (lvl) {
+                    label = lvl;
+                    if (ev === 'ok') badgeClass = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+                    else if (ev === 'warn') badgeClass = 'bg-amber-100 text-amber-900 border border-amber-300';
+                    else badgeClass = 'bg-red-100 text-red-800 border border-red-300';
+                }
+
+                return `
+                    <div class="flex items-center justify-between py-2 border-b border-slate-200/80 last:border-b-0 text-sm">
+                        <span class="font-semibold text-slate-700">${fluidName}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg font-extrabold text-xs ${badgeClass}">${label}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const validEmails = state.emails.filter(e => e && e.trim() !== '');
+            const emailsHtml = validEmails.length > 0
+                ? validEmails.map(e => `<span class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-xs sm:text-sm">${escapeHtml(e)}</span>`).join('')
+                : `<span class="text-sm text-red-600 font-bold">Keine Empfänger hinterlegt! Bitte oben auf „Empfänger bearbeiten“ klicken.</span>`;
+
+            return `
+                <section class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-red-100 text-fwRed flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-flag-checkered text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Abschluss & Prüfprotokoll</h2>
+                                <p class="text-xs sm:text-sm text-slate-500">${v.name} (${v.radio}) • Datum: ${state.meta.date || '-'}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mängel- & Gesamtbewertung -->
+                    <div id="summary-evaluation-overview">
+                        ${buildSummaryEvaluationHtml(evalData, hasDefects, hasWarnings)}
+                    </div>
+
+                    <!-- Kilometerstand Abschluss & Füllstände -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-road text-fwRed"></i>
+                                <span>Kilometerstand & Besatzung</span>
+                            </h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">KM Abfahrt</label>
+                                    <div class="relative">
+                                        <input type="number" inputmode="numeric" value="${state.meta.kmStart}" oninput="updateMeta('kmStart', this.value)" placeholder="Abfahrt"
+                                            class="w-full px-3 py-2.5 pr-9 rounded-xl border border-slate-300 bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-bold text-slate-900 text-sm select-text">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">km</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label id="summary-km-end-label" class="block text-xs font-extrabold ${isKmEndValid ? 'text-emerald-700' : 'text-fwRed'} mb-1 transition-colors">KM Ankunft *</label>
+                                    <div class="relative">
+                                        <input id="summary-km-end-input" type="number" inputmode="numeric" value="${state.meta.kmEnd}" oninput="updateMeta('kmEnd', this.value)" placeholder="Ankunft"
+                                            class="${isKmEndValid
+                                                ? 'w-full px-3 py-2.5 pr-9 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-emerald-900 text-sm select-text transition-colors'
+                                                : 'w-full px-3 py-2.5 pr-9 rounded-xl border-2 border-red-300 bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-bold text-slate-900 text-sm select-text transition-colors'}">
+                                        <span id="summary-km-end-unit" class="absolute right-3 top-1/2 -translate-y-1/2 ${isKmEndValid ? 'text-emerald-600' : 'text-slate-400'} font-bold text-xs transition-colors">km</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs">
+                                <span class="font-semibold text-slate-500">Gefahrene Kilometer:</span>
+                                <span id="summary-driven-km" class="font-extrabold text-slate-900">${drivenKmText}</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-200 text-sm text-slate-700 space-y-1">
+                                <div><span class="font-semibold text-slate-500">1. Maschinist:</span> <span class="font-bold">${escapeHtml(state.meta.maschinist1 || '-')}</span></div>
+                                ${state.meta.maschinist2 ? `<div><span class="font-semibold text-slate-500">2. Maschinist:</span> <span class="font-bold">${escapeHtml(state.meta.maschinist2)}</span></div>` : ''}
+                                ${state.meta.maschinist3 ? `<div><span class="font-semibold text-slate-500">3. Maschinist:</span> <span class="font-bold">${escapeHtml(state.meta.maschinist3)}</span></div>` : ''}
+                                ${state.meta.maschinist4 ? `<div><span class="font-semibold text-slate-500">4. Maschinist:</span> <span class="font-bold">${escapeHtml(state.meta.maschinist4)}</span></div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2 mb-3">
+                                <i class="fa-solid fa-gas-pump text-fwRed"></i>
+                                <span>Füllstände Übersicht</span>
+                            </h3>
+                            <div>
+                                ${fluidsSummaryHtml}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Allgemeine Notizen mit Einstufung (Info / Hinweis / Mangel) -->
+                    <div class="pt-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                            <label for="general-notes" class="block text-sm font-extrabold uppercase tracking-wider text-slate-700">
+                                Allgemeine Notizen & Bemerkungen nach der Fahrt
+                            </label>
+                            <div class="grid grid-cols-3 gap-2 sm:w-auto w-full">
+                                <button type="button" onclick="setGeneralNotesSeverity('info')"
+                                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition active:scale-95 flex items-center justify-center gap-1.5
+                                    ${state.generalNotesSeverity === 'info'
+                                        ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-emerald-50 hover:border-emerald-300'}">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <span>Info</span>
+                                </button>
+                                <button type="button" onclick="setGeneralNotesSeverity('warn')"
+                                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition active:scale-95 flex items-center justify-center gap-1.5
+                                    ${state.generalNotesSeverity === 'warn'
+                                        ? 'bg-amber-500 border-amber-500 text-slate-950 shadow-sm'
+                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50 hover:border-amber-300'}">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>Hinweis</span>
+                                </button>
+                                <button type="button" onclick="setGeneralNotesSeverity('defect')"
+                                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition active:scale-95 flex items-center justify-center gap-1.5
+                                    ${state.generalNotesSeverity === 'defect'
+                                        ? 'bg-red-600 border-red-600 text-white shadow-sm'
+                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-red-50 hover:border-red-300'}">
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                    <span>Mangel</span>
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="general-notes" rows="3" oninput="updateGeneralNotes(this.value)"
+                            placeholder="Sonstige Auffälligkeiten, Hinweise zur Fahrt oder Betankung..."
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 outline-none text-base select-text transition-colors
+                            ${state.generalNotesSeverity === 'defect'
+                                ? 'border-red-300 bg-red-50/40 focus:bg-white focus:border-red-600 focus:ring-2 focus:ring-red-200'
+                                : (state.generalNotesSeverity === 'warn'
+                                    ? 'border-amber-300 bg-amber-50/40 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
+                                    : 'border-emerald-300 bg-emerald-50/30 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200')}">${escapeHtml(state.generalNotes)}</textarea>
+                    </div>
+                </section>
+
+                <!-- E-Mail Versand Box -->
+                <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Protokoll versenden</h3>
+                        <button type="button" onclick="toggleSettingsModal(true)" class="text-sm font-bold text-fwRed hover:underline flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen"></i>
+                            <span>Empfänger bearbeiten</span>
+                        </button>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Empfänger (Apple Mail):</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${emailsHtml}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button type="button" onclick="sendMailProtocol()"
+                            class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-extrabold text-lg shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-3 transition">
+                            <i class="fa-solid fa-paper-plane text-xl"></i>
+                            <span>Protokoll per E-Mail senden</span>
+                        </button>
+
+                        <button type="button" onclick="copyProtocolToClipboard()"
+                            class="w-full py-4 px-6 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-800 border border-slate-300 font-bold text-base flex items-center justify-center gap-2.5 transition">
+                            <i class="fa-solid fa-copy text-lg text-slate-600"></i>
+                            <span>Protokoll in Zwischenablage kopieren</span>
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        /**
+         * E-MAIL PROTOKOLL GENERIEREN & VERSENDEN
+         */
+        function buildProtocolText() {
+            const v = VEHICLES[state.vehicleId];
+            const evalData = getEvaluation();
+            const vChecks = state.checks[state.vehicleId] || {};
+            const vFluids = state.fluids[state.vehicleId] || {};
+
+            const kmStartNum = parseFloat(state.meta.kmStart);
+            const kmEndNum = parseFloat(state.meta.kmEnd);
+            const drivenKm = (!isNaN(kmStartNum) && !isNaN(kmEndNum) && kmEndNum >= kmStartNum)
+                ? `${kmEndNum - kmStartNum} km`
+                : 'nicht berechenbar';
+
+            const statusHeader = evalData.defects.length > 0
+                ? `⚠️ ${evalData.defects.length} MANGEL/MÄNGEL FESTGESTELLT`
+                : (evalData.warnings.length > 0
+                    ? `ℹ️ OHNE MÄNGEL (${evalData.warnings.length} HINWEIS/E)`
+                    : '✅ OHNE MÄNGEL');
+
+            const subject = `Bewegungsfahrt ${v.name} (${state.meta.date || 'ohne Datum'}) – ${statusHeader}`;
+
+            const lines = [];
+            lines.push('CHECKLISTE BEWEGUNGSFAHRT – FREIWILLIGE FEUERWEHR DITZINGEN (ABT. SCHÖCKINGEN)');
+            lines.push('===========================================================================');
+            lines.push(`Fahrzeug:            ${v.name} (Funk: ${v.radio})`);
+            lines.push(`Datum der Fahrt:     ${state.meta.date || '-'}`);
+            lines.push(`Kilometerstand:      Abfahrt: ${state.meta.kmStart || '-'} km | Ankunft: ${state.meta.kmEnd || '-'} km`);
+            lines.push(`Gefahrene Kilometer: ${drivenKm}`);
+            lines.push(`1. Maschinist:       ${state.meta.maschinist1 || '-'}`);
+            if (state.meta.maschinist2) lines.push(`2. Maschinist:       ${state.meta.maschinist2}`);
+            if (state.meta.maschinist3) lines.push(`3. Maschinist:       ${state.meta.maschinist3}`);
+            if (state.meta.maschinist4) lines.push(`4. Maschinist:       ${state.meta.maschinist4}`);
+            lines.push(`Gesamtergebnis:      ${statusHeader} (${evalData.okCount}/${evalData.total} Punkte i.O.)`);
+            lines.push('');
+
+            if (evalData.defects.length > 0) {
+                lines.push('!!! FESTGESTELLTE MÄNGEL !!!');
+                lines.push('Hinweis: Bei einsatzrelevanten Mängeln bitte telefonische Rücksprache.');
+                evalData.defects.forEach((d, i) => {
+                    lines.push(`${i + 1}. [${d.section}] ${d.item}`);
+                    if (d.comment) lines.push(`   Kommentar: ${d.comment}`);
+                });
+                lines.push('');
+            }
+
+            if (evalData.warnings.length > 0) {
+                lines.push('HINWEISE:');
+                evalData.warnings.forEach((w, i) => {
+                    lines.push(`${i + 1}. [${w.section}] ${w.item}`);
+                    if (w.comment) lines.push(`   Bemerkung: ${w.comment}`);
+                });
+                lines.push('');
+            }
+
+            lines.push('FÜLLSTÄNDE:');
+            v.fluids.forEach(fluidName => {
+                const lvl = vFluids[fluidName] || 'nicht erfasst';
+                const ev = evaluateFluidLevel(fluidName, vFluids[fluidName]);
+                const tag = ev === 'defect' ? ' [MANGEL]' : (ev === 'warn' ? ' [HINWEIS]' : (ev === 'ok' ? ' [i.O.]' : ''));
+                lines.push(`- ${fluidName}: ${lvl}${tag}`);
+            });
+            lines.push('');
+
+            const noteText = (state.generalNotes || '').trim();
+            if (noteText !== '') {
+                const sevLabel = state.generalNotesSeverity === 'defect'
+                    ? 'MANGEL'
+                    : (state.generalNotesSeverity === 'warn' ? 'HINWEIS' : 'INFO');
+                lines.push(`ALLGEMEINE BEMERKUNGEN [${sevLabel}]:`);
+                lines.push(noteText);
+                lines.push('');
+            }
+
+            lines.push('DETAILLIERTE PRÜFPUNKTE:');
+            v.sections.forEach(sec => {
+                lines.push(`\n--- ${sec.title} ---`);
+                sec.items.forEach((itemLabel, idx) => {
+                    const entry = vChecks[getItemKey(sec.id, idx)];
+                    let statusIcon = '[ ] Offen';
+                    if (entry && entry.status === 'ok') statusIcon = '[✓] i.O.';
+                    if (entry && entry.status === 'defect') statusIcon = '[✗] MANGEL';
+                    lines.push(`${statusIcon} – ${itemLabel}`);
+                    if (entry && entry.status === 'defect' && entry.comment) {
+                        lines.push(`    -> Mangel: ${entry.comment}`);
+                    }
+                });
+            });
+
+            return { subject, body: lines.join('\n') };
+        }
+
+        function sendMailProtocol() {
+            if (!state.vehicleId) {
+                showToast('Bitte zuerst ein Fahrzeug auswählen!', 'warn');
+                return;
+            }
+            const recipients = state.emails.filter(e => e && e.trim() !== '').join(',');
+            const { subject, body } = buildProtocolText();
+            const mailtoUrl = `mailto:${encodeURIComponent(recipients)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoUrl;
+        }
+
+        function copyProtocolToClipboard() {
+            if (!state.vehicleId) return;
+            const { subject, body } = buildProtocolText();
+            const fullText = `Betreff: ${subject}\n\n${body}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = fullText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Protokoll in Zwischenablage kopiert');
+            } catch (err) {
+                showToast('Kopieren fehlgeschlagen', 'warn');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        /**
+         * RENDERING DER UI (HEADER, STEPS, INHALT & FOOTER)
+         */
+        function renderApp() {
+            const steps = getSteps();
+            if (state.currentStep >= steps.length) {
+                state.currentStep = Math.max(0, steps.length - 1);
+            }
+
+            updateHeaderAndFooter();
+
+            const container = document.getElementById('step-container');
+            if (!container) return;
+
+            const currentStepObj = steps[state.currentStep];
+            if (!currentStepObj || currentStepObj.id === 'start') {
+                container.innerHTML = renderStartStep();
+            } else if (currentStepObj.id === 'fluids') {
+                container.innerHTML = renderFluidsStep();
+            } else if (currentStepObj.id === 'summary') {
+                container.innerHTML = renderSummaryStep();
+            } else if (currentStepObj.sectionData) {
+                container.innerHTML = renderSectionStep(currentStepObj.sectionData);
+            }
+        }
+
+        function updateHeaderAndFooter() {
+            const steps = getSteps();
+            const currentStepObj = steps[state.currentStep] || steps[0];
+
+            // Schritt-Text & Gesamtfortschritt basierend auf allen auszufüllenden Punkten
+            const indicatorEl = document.getElementById('step-indicator-text');
+            if (indicatorEl && currentStepObj) {
+                indicatorEl.textContent = currentStepObj.title;
+            }
+
+            const progress = getOverallProgress();
+            const percentEl = document.getElementById('progress-percent');
+            const barEl = document.getElementById('progress-bar');
+
+            if (percentEl && barEl) {
+                if (!state.vehicleId) {
+                    percentEl.textContent = '0%';
+                    percentEl.className = 'font-bold text-red-400';
+                    barEl.style.width = '5%';
+                    barEl.className = 'bg-fwRed h-2 rounded-full transition-all duration-300';
+                } else {
+                    percentEl.textContent = `${progress.completed} / ${progress.total} Punkte (${progress.percent}%)`;
+                    if (progress.percent === 100) {
+                        percentEl.className = 'font-bold text-emerald-400';
+                        barEl.className = 'bg-emerald-500 h-2 rounded-full transition-all duration-300';
+                    } else {
+                        percentEl.className = 'font-bold text-red-400';
+                        barEl.className = 'bg-fwRed h-2 rounded-full transition-all duration-300';
+                    }
+                    barEl.style.width = `${Math.max(4, progress.percent)}%`;
+                }
+            }
+
+            // Mehrzeilige Step-Pills rendern
+            const pillsEl = document.getElementById('step-pills');
+            if (pillsEl) {
+                if (!state.vehicleId) {
+                    pillsEl.innerHTML = '';
+                } else {
+                    pillsEl.innerHTML = steps.map((step, idx) => {
+                        const isActive = idx === state.currentStep;
+                        const status = getStepStatus(step);
+
+                        let baseStyle = 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
+                        let statusIcon = '';
+
+                        if (status === 'complete') {
+                            baseStyle = 'bg-emerald-950/90 text-emerald-300 border-emerald-600/80 hover:bg-emerald-900';
+                            statusIcon = '<i class="fa-solid fa-check text-[10px]"></i>';
+                        } else if (status === 'defect') {
+                            baseStyle = 'bg-red-950/90 text-red-300 border-red-600/80 hover:bg-red-900';
+                            statusIcon = '<i class="fa-solid fa-triangle-exclamation text-[10px]"></i>';
+                        } else if (status === 'partial') {
+                            baseStyle = 'bg-amber-950/90 text-amber-300 border-amber-500/80 hover:bg-amber-900';
+                            statusIcon = '<i class="fa-solid fa-circle-half-stroke text-[10px]"></i>';
+                        }
+
+                        const activeRing = isActive
+                            ? 'ring-2 ring-white font-extrabold shadow-md scale-[1.02]'
+                            : 'font-semibold opacity-95';
+
+                        return `
+                            <button type="button" onclick="goToStep(${idx})"
+                                class="px-2.5 py-1.5 rounded-lg border text-xs transition flex items-center gap-1.5 ${baseStyle} ${activeRing}">
+                                ${statusIcon}
+                                <span>${escapeHtml(step.shortTitle)}</span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Footer-Status & Buttons
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnNextText = document.getElementById('btn-next-text');
+            const btnNextIcon = document.getElementById('btn-next-icon');
+            const footerBadge = document.getElementById('footer-vehicle-badge');
+            const footerStats = document.getElementById('footer-stats');
+
+            if (btnPrev) btnPrev.disabled = state.currentStep === 0;
+
+            if (state.vehicleId && VEHICLES[state.vehicleId]) {
+                const v = VEHICLES[state.vehicleId];
+                const evalData = getEvaluation();
+                if (footerBadge) footerBadge.textContent = `${v.name} • ${v.radio}`;
+                if (footerStats) {
+                    footerStats.textContent = `${evalData.checked}/${evalData.total} Prüfpunkte • ${evalData.defects.length} Mängel`;
+                }
+            } else {
+                if (footerBadge) footerBadge.textContent = 'Kein Fahrzeug gewählt';
+                if (footerStats) footerStats.textContent = 'Bitte Fahrzeug auswählen';
+            }
+
+            if (btnNext && btnNextText && btnNextIcon) {
+                const isLastStep = state.vehicleId && state.currentStep === steps.length - 1;
+                if (isLastStep) {
+                    btnNextText.textContent = 'Per E-Mail senden';
+                    btnNextIcon.className = 'fa-solid fa-paper-plane';
+                    btnNext.className = 'px-7 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-base sm:text-lg flex items-center gap-2.5 shadow-md shadow-emerald-700/20 transition min-w-[170px] justify-center';
+                } else {
+                    btnNextText.textContent = 'Weiter';
+                    btnNextIcon.className = 'fa-solid fa-arrow-right';
+                    btnNext.className = 'px-8 py-4 rounded-2xl bg-fwRed hover:bg-fwRedDark active:scale-98 text-white font-bold text-base sm:text-lg flex items-center gap-2.5 shadow-md shadow-red-700/20 transition min-w-[150px] justify-center';
+                }
+            }
+        }
+
+        function renderStartStep() {
+            const vehicleCardsHtml = Object.values(VEHICLES).map(v => {
+                const isSelected = state.vehicleId === v.id;
+                return `
+                    <button type="button" onclick="selectVehicle('${v.id}')"
+                        class="text-left rounded-3xl overflow-hidden border-2 transition-all active:scale-99 flex flex-col bg-white shadow-sm
+                        ${isSelected ? 'border-fwRed ring-4 ring-red-500/20 shadow-lg' : 'border-slate-200 hover:border-slate-300'}">
+                        <div class="relative w-full h-48 sm:h-56 bg-slate-200 overflow-hidden">
+                            <img src="${v.image}" alt="${escapeHtml(v.name)}" class="w-full h-full object-cover">
+                            <div class="absolute top-3 right-3">
+                                ${isSelected
+                                    ? '<span class="px-3 py-1.5 rounded-full bg-fwRed text-white font-extrabold text-xs shadow-md flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Ausgewählt</span>'
+                                    : '<span class="px-3 py-1.5 rounded-full bg-slate-900/75 text-white font-semibold text-xs backdrop-blur-sm">Tippen zum Wählen</span>'}
+                            </div>
+                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-900/50 to-transparent p-4 text-white">
+                                <div class="text-xs font-bold uppercase tracking-wider text-red-300">${escapeHtml(v.radio)}</div>
+                                <div class="text-xl sm:text-2xl font-extrabold leading-tight">${escapeHtml(v.name)}</div>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const metaSectionHtml = state.vehicleId ? `
+                <section class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                    <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
+                        <div class="w-10 h-10 rounded-xl bg-red-100 text-fwRed flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-id-card text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Stammdaten & Besatzung</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Bitte Datum, Kilometerstand bei Abfahrt und Maschinist(en) eintragen</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="min-w-0">
+                            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Datum der Fahrt *</label>
+                            <input type="date" value="${state.meta.date}" onchange="updateMeta('date', this.value)"
+                                class="w-full max-w-full min-w-0 box-border appearance-none px-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-bold text-slate-900 text-base select-text">
+                        </div>
+                        <div class="min-w-0">
+                            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Kilometerstand Abfahrt *</label>
+                            <div class="relative w-full">
+                                <input type="number" inputmode="numeric" value="${state.meta.kmStart}" oninput="updateMeta('kmStart', this.value)" placeholder="z. B. 14250"
+                                    class="w-full max-w-full min-w-0 box-border px-4 py-3.5 pr-12 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-bold text-slate-900 text-base select-text">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm pointer-events-none">km</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">1. Maschinist (Fahrer) *</label>
+                            <input type="text" value="${escapeHtml(state.meta.maschinist1)}" oninput="updateMeta('maschinist1', this.value)" placeholder="Name eintragen"
+                                class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-semibold text-slate-900 text-base select-text">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">2. Maschinist (optional)</label>
+                            <input type="text" value="${escapeHtml(state.meta.maschinist2)}" oninput="updateMeta('maschinist2', this.value)" placeholder="Name eintragen"
+                                class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-semibold text-slate-900 text-base select-text">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">3. Maschinist (optional)</label>
+                            <input type="text" value="${escapeHtml(state.meta.maschinist3)}" oninput="updateMeta('maschinist3', this.value)" placeholder="Name eintragen"
+                                class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-semibold text-slate-900 text-base select-text">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">4. Maschinist (optional)</label>
+                            <input type="text" value="${escapeHtml(state.meta.maschinist4)}" oninput="updateMeta('maschinist4', this.value)" placeholder="Name eintragen"
+                                class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-fwRed focus:ring-2 focus:ring-red-200 outline-none font-semibold text-slate-900 text-base select-text">
+                        </div>
+                    </div>
+                </section>
+            ` : '';
+
+            return `
+                <section class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1. Fahrzeug auswählen</h2>
+                            <p class="text-sm text-slate-600">Wähle das Fahrzeug für die Bewegungsfahrt aus.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        ${vehicleCardsHtml}
+                    </div>
+                </section>
+                ${metaSectionHtml}
+            `;
+        }
+
+        function renderSectionStep(section) {
+            const vChecks = state.checks[state.vehicleId] || {};
+
+            const itemsHtml = section.items.map((itemLabel, idx) => {
+                const key = getItemKey(section.id, idx);
+                const entry = vChecks[key] || { status: null, comment: '' };
+                const isOk = entry.status === 'ok';
+                const isDefect = entry.status === 'defect';
+
+                let rowBorder = 'border-slate-200 bg-white';
+                if (isOk) rowBorder = 'border-emerald-300 bg-emerald-50/40';
+                if (isDefect) rowBorder = 'border-red-300 bg-red-50/40';
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-2xl border-2 transition-all ${rowBorder}">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="font-bold text-slate-900 text-base sm:text-lg leading-snug">
+                                ${escapeHtml(itemLabel)}
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5 sm:w-auto w-full shrink-0">
+                                <button type="button" onclick="setCheckStatus('${section.id}', ${idx}, 'ok')"
+                                    class="px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base border-2 transition active:scale-95 flex items-center justify-center gap-2 min-w-[115px]
+                                    ${isOk
+                                        ? 'bg-emerald-600 border-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                                        : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:bg-emerald-50'}">
+                                    <i class="fa-solid fa-thumbs-up"></i>
+                                    <span>i.O.</span>
+                                </button>
+                                <button type="button" onclick="setCheckStatus('${section.id}', ${idx}, 'defect')"
+                                    class="px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base border-2 transition active:scale-95 flex items-center justify-center gap-2 min-w-[115px]
+                                    ${isDefect
+                                        ? 'bg-red-600 border-red-600 text-white shadow-md shadow-red-600/20'
+                                        : 'bg-white border-slate-200 text-slate-700 hover:border-red-400 hover:bg-red-50'}">
+                                    <i class="fa-solid fa-thumbs-down"></i>
+                                    <span>Mangel</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        ${isDefect ? `
+                            <div class="mt-3 pt-3 border-t border-red-200 comment-drawer">
+                                <label for="comment_${key}" class="block text-xs font-extrabold uppercase tracking-wider text-red-700 mb-1.5">
+                                    Mangelbeschreibung / Kommentar:
+                                </label>
+                                <input id="comment_${key}" type="text" value="${escapeHtml(entry.comment || '')}"
+                                    oninput="updateCheckComment('${section.id}', ${idx}, this.value)"
+                                    placeholder="Bitte festgestellten Mangel kurz beschreiben..."
+                                    class="w-full px-4 py-3 rounded-xl border-2 border-red-300 bg-white focus:border-red-600 focus:ring-2 focus:ring-red-200 outline-none text-slate-900 font-medium text-base select-text">
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const noticeHtml = section.notice ? `
+                <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bolt text-lg"></i>
+                    </div>
+                    <div class="font-bold text-sm sm:text-base">${escapeHtml(section.notice)}</div>
+                </div>
+            ` : '';
+
+            return `
+                <section class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-red-100 text-fwRed flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${section.icon} text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(section.title)}</h2>
+                                <p class="text-xs sm:text-sm text-slate-500">Alle Punkte prüfen – bei Mängeln bitte „Mangel“ wählen und kommentieren</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="markAllInSectionOk('${section.id}')"
+                            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shrink-0">
+                            <i class="fa-solid fa-check-double text-emerald-600"></i>
+                            <span>Alle offenen auf i.O.</span>
+                        </button>
+                    </div>
+
+                    ${noticeHtml}
+
+                    <div class="space-y-3">
+                        ${itemsHtml}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderFluidsStep() {
+            const v = VEHICLES[state.vehicleId];
+            const vFluids = state.fluids[state.vehicleId] || {};
+
+            const fluidsHtml = v.fluids.map(fluidName => {
+                const selectedLevel = vFluids[fluidName] || null;
+                const evalStatus = evaluateFluidLevel(fluidName, selectedLevel);
+
+                let cardStyle = 'border-slate-200 bg-slate-50/60';
+                let statusBadge = '';
+
+                if (selectedLevel) {
+                    if (evalStatus === 'ok') {
+                        cardStyle = 'border-emerald-300 bg-emerald-50/40';
+                        statusBadge = '<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">i.O.</span>';
+                    } else if (evalStatus === 'warn') {
+                        cardStyle = 'border-amber-300 bg-amber-50/40';
+                        statusBadge = '<span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">Akzeptiert (Hinweis)</span>';
+                    } else {
+                        cardStyle = 'border-red-300 bg-red-50/40';
+                        statusBadge = '<span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">Mangel (Auffüllen!)</span>';
+                    }
+                }
+
+                const buttonsHtml = FLUID_LEVELS.map(lvl => {
+                    const isSelected = selectedLevel === lvl;
+                    const lvlEval = evaluateFluidLevel(fluidName, lvl);
+
+                    let btnClass = 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100';
+                    if (isSelected) {
+                        if (lvlEval === 'ok') btnClass = 'bg-emerald-600 border-emerald-600 text-white shadow-md';
+                        else if (lvlEval === 'warn') btnClass = 'bg-amber-500 border-amber-500 text-slate-950 shadow-md';
+                        else btnClass = 'bg-red-600 border-red-600 text-white shadow-md';
+                    }
+
+                    return `
+                        <button type="button" onclick="setFluidLevel('${fluidName}', '${lvl}')"
+                            class="py-3.5 px-2 rounded-xl border-2 font-extrabold text-base sm:text-lg transition active:scale-95 ${btnClass}">
+                            ${lvl}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="p-5 rounded-2xl border-2 transition-all ${cardStyle}">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-extrabold text-slate-900 text-base sm:text-lg">${escapeHtml(fluidName)}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="grid grid-cols-5 gap-2 sm:gap-3">
+                            ${buttonsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <section class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                    <div class="flex items-center gap-3 pb-4 border-b border-slate-200">
+                        <div class="w-11 h-11 rounded-2xl bg-red-100 text-fwRed flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-gas-pump text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Füllstände (${escapeHtml(v.name)})</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Aktuelle Füllstände der Tanks auswählen</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-blue-50 border-2 border-blue-200 text-blue-950 flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-credit-card text-lg"></i>
+                        </div>
+                        <div class="text-sm sm:text-base font-bold leading-snug">
+                            Bei Bedarf tanken, Tankkarte befindet sich in der Sonnenblende.
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${fluidsHtml}
+                    </div>
+                </section>
+            `;
+        }
+
+        /**
+         * HILFSFUNKTIONEN (DIALOG, TOAST, ESCAPING)
+         */
+        function showDialog(title, message, buttons) {
+            const modal = document.getElementById('dialog-modal');
+            const titleEl = document.getElementById('dialog-title');
+            const msgEl = document.getElementById('dialog-message');
+            const btnsEl = document.getElementById('dialog-buttons');
+            if (!modal || !titleEl || !msgEl || !btnsEl) return;
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            btnsEl.innerHTML = '';
+
+            buttons.forEach(btn => {
+                const buttonEl = document.createElement('button');
+                buttonEl.type = 'button';
+                buttonEl.textContent = btn.label;
+                buttonEl.className = btn.primary
+                    ? (btn.danger
+                        ? 'px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-md'
+                        : 'px-5 py-3 rounded-xl bg-fwRed hover:bg-fwRedDark text-white font-bold shadow-md')
+                    : 'px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold';
+
+                buttonEl.onclick = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    if (typeof btn.action === 'function') btn.action();
+                };
+                btnsEl.appendChild(buttonEl);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        let toastTimeout = null;
+        function showToast(text, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastText || !toastIcon) return;
+
+            toastText.textContent = text;
+            toastIcon.className = type === 'warn'
+                ? 'fa-solid fa-triangle-exclamation text-amber-400 text-lg'
+                : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        window.onload = function () {
+            initApp();
+        };
+    </script>
+</body>
+</html>
